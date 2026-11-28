@@ -3,17 +3,32 @@ setlocal
 title FREE FOR YOU - Setup
 
 rem =====================================================================
-rem  EDIT THESE TWO LINES BEFORE UPLOADING
-rem    OWNER  = github username
-rem    REPO   = repository name
-rem  Branch is assumed to be "main".
+rem  Base URL is hardcoded on ONE line - there is nothing to substitute.
+rem  To move to another repo, change only this line.
 rem =====================================================================
-set "tipzbzfx2000-arch"
-set "fm_crit"
+set "BASE=https://raw.githubusercontent.com/tipzbzfx2000-arch/fm_crit/main"
 
-set "BASE=https://raw.githubusercontent.com/%OWNER%/%REPO%/main"
 set "DEST=%LOCALAPPDATA%\FreeForYou"
 set "EXE=%DEST%\FREE_FOR_YOU.exe"
+
+rem ---------------------------------------------------------------------
+rem  guard: a broken BASE is the #1 cause of a 404
+rem  pure-cmd string checks, no external tools (find/where can be shadowed)
+rem ---------------------------------------------------------------------
+if "%BASE%"=="%BASE:raw.githubusercontent.com=%" (
+    echo.
+    echo  [-] BASE URL is not configured in this file. Edit line 11.
+    echo.
+    pause
+    exit /b 1
+)
+if not "%BASE%"=="%BASE:OWNER=%" (
+    echo.
+    echo  [-] BASE URL still contains the OWNER placeholder - edit line 11.
+    echo.
+    pause
+    exit /b 1
+)
 
 rem ---------------------------------------------------------------------
 rem  Administrator check (fltmc works on every Windows, unlike net session)
@@ -50,7 +65,7 @@ echo  [*] Installing to %DEST%
 if not exist "%DEST%" mkdir "%DEST%" >nul 2>&1
 if not exist "%DEST%\icons" mkdir "%DEST%\icons" >nul 2>&1
 
-rem  drop the old copy if the exe is currently running
+rem  drop a running copy and clear the old file
 taskkill /f /im FREE_FOR_YOU.exe >nul 2>&1
 if exist "%EXE%" (
     del /f /q "%EXE%" >nul 2>&1
@@ -77,22 +92,30 @@ if not exist "%EXE%" (
 )
 
 if not exist "%EXE%" (
-    echo  [-] Download failed.
-    echo  [*] Check that OWNER/REPO in this file are correct and the repo is public.
+    echo  [-] Download failed - no file was written.
+    echo  [*] Open this URL in a browser to confirm it exists:
+    echo      %BASE%/FREE_FOR_YOU.exe
     echo.
     pause
     exit /b 1
 )
 
-rem  sanity check: a real PE starts with "MZ"
-for %%A in ("%EXE%") do if %%~zA LSS 1000000 (
-    echo  [-] Downloaded file is too small - repo path is probably wrong.
+rem  a real build is ~3 MB; anything small is a 404 body or an LFS pointer
+set "FSIZE=0"
+for %%A in ("%EXE%") do set "FSIZE=%%~zA"
+if %FSIZE% LSS 1000000 (
+    echo  [-] Downloaded only %FSIZE% bytes - that is not the real exe.
+    echo  [*] Most likely causes:
+    echo      - repo is private ^(raw only serves public repos^)
+    echo      - the exe was committed through Git LFS
+    echo      - the file name or branch is wrong
     del /f /q "%EXE%" >nul 2>&1
+    echo.
     pause
     exit /b 1
 )
 
-echo  [+] Downloaded
+echo  [+] Downloaded (%FSIZE% bytes)
 
 rem  clear the Mark-of-the-Web so SmartScreen does not prompt on launch
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
