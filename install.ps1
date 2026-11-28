@@ -2,8 +2,8 @@
 #  FREE FOR YOU - installer (PowerShell)
 #  EDIT THESE TWO LINES BEFORE UPLOADING
 # =====================================================================
-$Owner = 'CHANGE_ME'
-$Repo  = 'CHANGE_ME'
+$Owner = 'tipzbzfx2000-arch'
+$Repo  = 'fm_crit'
 
 $Base = "https://raw.githubusercontent.com/$Owner/$Repo/main"
 $Dest = Join-Path $env:LOCALAPPDATA 'FreeForYou'
