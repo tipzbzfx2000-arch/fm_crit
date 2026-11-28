@@ -8,8 +8,8 @@ rem    OWNER  = github username
 rem    REPO   = repository name
 rem  Branch is assumed to be "main".
 rem =====================================================================
-set "OWNER=CHANGE_ME"
-set "REPO=CHANGE_ME"
+set "tipzbzfx2000-arch"
+set "fm_crit"
 
 set "BASE=https://raw.githubusercontent.com/%OWNER%/%REPO%/main"
 set "DEST=%LOCALAPPDATA%\FreeForYou"
