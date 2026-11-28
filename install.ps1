@@ -1,11 +1,15 @@
 # =====================================================================
 #  FREE FOR YOU - installer (PowerShell)
-#  EDIT THESE TWO LINES BEFORE UPLOADING
+#  Base URL is on one line - nothing to substitute.
 # =====================================================================
-$Owner = 'tipzbzfx2000-arch'
-$Repo  = 'fm_crit'
+$Base = 'https://raw.githubusercontent.com/tipzbzfx2000-arch/fm_crit/main'
 
-$Base = "https://raw.githubusercontent.com/$Owner/$Repo/main"
+if ($Base -notmatch 'raw\.githubusercontent\.com' -or $Base -match 'OWNER') {
+    Write-Host ' [-] Base URL is not configured in this file.' -ForegroundColor Red
+    Read-Host 'Press Enter to exit'
+    exit 1
+}
+
 $Dest = Join-Path $env:LOCALAPPDATA 'FreeForYou'
 $Exe  = Join-Path $Dest 'FREE_FOR_YOU.exe'
 
